@@ -1,0 +1,18 @@
+name: Extract Zip
+on: [push]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o Fasli.zip
+          rm Fasli.zip
+          if [ -d "Fasli" ]; then mv Fasli/* Fasli/.* . 2>/dev/null || true; rmdir Fasli; fi
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add .
+          git commit -m "Extract project"
+          git push
