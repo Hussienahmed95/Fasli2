@@ -1,0 +1,12 @@
+"use client";
+import {useRef,useState} from "react";
+import {Download,Upload} from "lucide-react";
+import {backupFile} from "../lib/backup";
+import {day,type Data} from "../lib/school";
+export function BackupPanel({data,owner,mark,restore,notify}:{data:Data,owner:string,mark:(iso:string)=>Promise<boolean>,restore:(f:ReturnType<typeof backupFile.parse>)=>Promise<boolean>,notify:(s:string)=>void}){
+ const input=useRef<HTMLInputElement>(null),[preview,P]=useState<ReturnType<typeof backupFile.parse>|null>(null),[busy,B]=useState(false);
+ const stamp=(s:string)=>new Date(s).toLocaleString("ar-IQ",{timeZone:"Asia/Baghdad"});
+ async function download(){const exportedAt=new Date().toISOString();const f={format:"fasli-backup",version:1,owner,exportedAt,data:{...data,lastBackupAt:exportedAt}};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(f,null,2)],{type:"application/json"}));a.download="فصلي-"+day()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);await mark(exportedAt)}
+ return <section className="backup-panel"><h3>النسخ الاحتياطي والاستعادة</h3><p>آخر نسخة احتياطية · {data.lastBackupAt?stamp(data.lastBackupAt):"لم تُحمّل نسخة بعد"}</p><div className="bar"><button disabled={!owner||busy} className="btn" onClick={download}><Download size={16}/>تحميل نسخة احتياطية كاملة</button><button disabled={!owner||busy} className="btn" onClick={()=>input.current?.click()}><Upload size={16}/>استعادة من نسخة احتياطية</button></div>{!owner&&<p>سجّل الدخول لنسخ بيانات حسابك.</p>}<input hidden ref={input} type="file" accept=".json,application/json" onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;try{if(f.size>6000000)throw Error();P(backupFile.parse(JSON.parse(await f.text())))}catch{notify("ملف النسخة غير صالح أو غير مدعوم. بياناتك محفوظة.")}}}/>
+ {preview&&<div className="overlay"><section className="dialog" role="alertdialog" aria-label="تأكيد استبدال بيانات المدرس"><h2>استبدال بيانات الحساب؟</h2><p>ستحل هذه النسخة محل سجلاتك الحالية، بما فيها تعديلات الجهاز المنتظرة للمزامنة. يمكنك الإلغاء وتحميل نسخة من سجلاتك أولًا.</p><p>{preview.data.teacher} · {stamp(preview.exportedAt)}<br/>{preview.data.classes.length} فصول · {preview.data.students.length} طلاب</p><div className="bar"><button disabled={busy} className="primary" onClick={async()=>{B(true);try{if(await restore(preview))P(null)}finally{B(false)}}}>تأكيد الاستعادة والاستبدال</button><button disabled={busy} className="btn" onClick={()=>P(null)}>إلغاء</button></div></section></div>}</section>
+}
