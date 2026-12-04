@@ -8,12 +8,5 @@
   ],
   "assets": {
     "not_found_handling": "single-page-application"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "fasli2",
-      "database_id": "bef7f882-ee41-4d51-b688-7abca6b8c887"
-    }
-  ]
+  }
 }
