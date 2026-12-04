@@ -256,7 +256,6 @@ const worker = {
           loginError = h('[div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]❌ كود الدخول غير صحيح[/div]');
         }
       }
-    }
     let isAuthorized = false;
     try {
       const cookieHeader = request.headers.get("Cookie") || "";
@@ -311,8 +310,9 @@ const worker = {
       };
     }
 
-    return runWithConnectorBinding(binding, () => handler(request, env, ctx));
+    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
   },
 };
 
 export default worker;
+    }
