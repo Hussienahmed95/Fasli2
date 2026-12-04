@@ -59,9 +59,9 @@ const worker = {
       } catch (e) {}
 
       const ownerPage = h(
-        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]لوحة المالك العليا - فصلي 2[/title]' +
+        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]لوحة المالك العليا - fasli2[/title]' +
         '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#0f172a;color:#f8fafc;padding:16px;}.card{background:#1e293b;padding:28px 20px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,0.3);max-width:440px;width:100%;text-align:center;border:1px solid #334155;}h2{margin:0 0 8px;font-size:24px;}.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;}.badge{padding:8px 14px;border-radius:50px;font-size:13px;font-weight:bold;background:#0f172a;border:1px solid #334155;}input{width:100%;padding:16px;border:2px solid #475569;background:#0f172a;color:white;border-radius:14px;font-size:18px;text-align:center;margin-bottom:16px;outline:none;}.section-title{font-size:14px;color:#94a3b8;margin:14px 0 8px;text-align:right;font-weight:bold;}.btns{display:flex;gap:10px;margin-bottom:12px;}button{flex:1;padding:15px 10px;border:none;border-radius:14px;font-size:16px;font-weight:bold;color:white;cursor:pointer;}.btn-on{background:#16a34a;}.btn-off{background:#dc2626;}.btn-link{display:block;margin-top:16px;color:#38bdf8;text-decoration:none;font-size:14px;}[/style][/head]' +
-        '[body][div class="card"][h2]👑 لوحة التحكم العليا (المالك - فصلي 2)[/h2][p style="color:#94a3b8;font-size:13px;margin:0 0 16px;"]تحكم مركزي في واجهة الإدارة والتطبيق[/p]' +
+        '[body][div class="card"][h2]👑 لوحة التحكم العليا (المالك - fasli2)[/h2][p style="color:#94a3b8;font-size:13px;margin:0 0 16px;"]تحكم مركزي في واجهة الإدارة والتطبيق[/p]' +
         '[div class="stats"][span class="badge"]واجهة الإدارة: ' + adminPanelStatus + '[/span][span class="badge"]التطبيق: ' + siteStatus + '[/span][/div]' +
         alertMsg +
         '[form method="POST"][input type="password" name="password" placeholder="أدخل الرمز السري للمالك" required]' +
@@ -81,7 +81,7 @@ const worker = {
         const adminLockRow = await env.DB.prepare("SELECT value FROM site_settings WHERE key = 'admin_panel_status'").first<{ value: string }>();
         if (adminLockRow?.value === "off") {
           const lockedAdminPage = h(
-            '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]اللوحة مقفلة[/title]' +
+            '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]اللوحة مقفلة - fasli2[/title]' +
             '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#0f172a;color:white;text-align:center;padding:20px;}.box{background:#1e293b;padding:40px 24px;border-radius:24px;border:1px solid #334155;max-width:400px;width:100%;}[/style][/head]' +
             '[body][div class="box"][div style="font-size:60px;margin-bottom:12px;"]🔒[/div][h2 style="color:#f87171;margin:0 0 10px;"]تم إطفاء لوحة الإدارة[/h2][p style="color:#94a3b8;font-size:16px;margin:0;"]هذه الواجهة متوقفة ومقفلة حالياً من قبل المالك الأعلى.[/p][/div][/body][/html]'
           );
@@ -127,7 +127,7 @@ const worker = {
               "INSERT INTO access_codes (code, status, device_token, created_at, teacher_name, expires_at) VALUES (?, 'unused', '', datetime('now'), '', ?)"
             ).bind(newCode, expiresAt).run();
 
-            alertMsg = h('[div style="background:#dbeafe;color:#1e40af;padding:16px;border-radius:14px;margin-bottom:16px;border:1px solid #93c5fd;"][div style="font-size:15px;margin-bottom:4px;"]🎟️ كود التفعيل الجديد (فصلي 2):[/div][div style="font-size:13px;margin-bottom:8px;color:#1d4ed8;"]الباقة: ' + planLabel + '[/div][div style="font-size:26px;font-weight:900;letter-spacing:2px;user-select:all;background:white;padding:8px;border-radius:8px;"]' + newCode + '[/div][/div]');
+            alertMsg = h('[div style="background:#dbeafe;color:#1e40af;padding:16px;border-radius:14px;margin-bottom:16px;border:1px solid #93c5fd;"][div style="font-size:15px;margin-bottom:4px;"]🎟️ كود التفعيل الجديد (fasli2):[/div][div style="font-size:13px;margin-bottom:8px;color:#1d4ed8;"]الباقة: ' + planLabel + '[/div][div style="font-size:26px;font-weight:900;letter-spacing:2px;user-select:all;background:white;padding:8px;border-radius:8px;"]' + newCode + '[/div][/div]');
           } else if (action === "revoke_all") {
             await env.DB.prepare("DELETE FROM access_codes").run();
             alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:14px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]🗑️ تم إلغاء جميع الأكواد وطرد كل المستخدمين[/div]');
@@ -192,9 +192,9 @@ const worker = {
       } catch (e) {}
 
       const adminPage = h(
-        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]إدارة فصلي 2[/title]' +
+        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]إدارة fasli2[/title]' +
         '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f1f5f9;color:#1e293b;padding:16px;}.card{background:white;padding:28px 20px;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,0.08);max-width:440px;width:100%;text-align:center;}h2{margin:0 0 12px;font-size:26px;}.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;}.badge{padding:6px 12px;border-radius:50px;font-size:14px;font-weight:bold;background:#f8fafc;border:1px solid #e2e8f0;}input[type="password"],select{width:100%;padding:14px;border:2px solid #cbd5e1;border-radius:14px;font-size:16px;text-align:center;margin-bottom:10px;outline:none;background:white;}.btns{display:flex;gap:10px;margin-bottom:12px;}button{flex:1;padding:16px 10px;border:none;border-radius:14px;font-size:17px;font-weight:bold;color:white;cursor:pointer;}.btn-on{background:#16a34a;}.btn-off{background:#dc2626;}.btn-gen{background:#2563eb;width:100%;margin-bottom:10px;font-size:18px;}.btn-del{background:#64748b;width:100%;font-size:15px;padding:12px;}.codes-box{margin-top:20px;border-top:1px solid #e2e8f0;padding-top:14px;}.code-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:12px;margin-bottom:8px;}[/style][/head]' +
-        '[body][div class="card"][h2]لوحة تحكم الإدارة (فصلي 2)[/h2][div class="stats"][span class="badge" style="color:' + statusColor + '"]الحالة: ' + currentStatus + '[/span][span class="badge" style="color:#2563eb"]أكواد جاهزة: ' + unusedCount + '[/span][span class="badge" style="color:#0f172a"]أجهزة مفعلة: ' + activeUsersCount + '[/span][/div]' +
+        '[body][div class="card"][h2]لوحة تحكم الإدارة (fasli2)[/h2][div class="stats"][span class="badge" style="color:' + statusColor + '"]الحالة: ' + currentStatus + '[/span][span class="badge" style="color:#2563eb"]أكواد جاهزة: ' + unusedCount + '[/span][span class="badge" style="color:#0f172a"]أجهزة مفعلة: ' + activeUsersCount + '[/span][/div]' +
         alertMsg +
         '[form method="POST"][input type="hidden" name="target_code" id="targetCodeInput" value=""][input type="password" name="password" placeholder="أدخل كلمة سر الإدارة" required]' +
         '[select name="plan_type"][option value="monthly"]📅 اشتراك شهري (30 يوم)[/option][option value="yearly"]📆 اشتراك سنوي (365 يوم)[/option][option value="unlimited"]♾️ مفتوح (بدون تاريخ انتهاء)[/option][/select]' +
@@ -211,9 +211,9 @@ const worker = {
       const row = await env.DB.prepare("SELECT value FROM site_settings WHERE key = 'status'").first<{ value: string }>();
       if (row?.value === "off") {
         const offPage = h(
-          '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]تم الإيقاف[/title]' +
+          '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]تم الإيقاف - fasli2[/title]' +
           '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;text-align:center;padding:20px;}.box{background:white;padding:40px 24px;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;}[/style][/head]' +
-          '[body][div class="box"][div style="font-size:60px;"]⛔[/div][h1 style="color:#dc2626;"]تم إيقاف المنصة[/h1][p style="color:#64748b;font-size:18px;"]عذراً، تطبيق فصلي 2 متوقف حالياً من قبل الإدارة.[/p][/div][/body][/html]'
+          '[body][div class="box"][div style="font-size:60px;"]⛔[/div][h1 style="color:#dc2626;"]تم إيقاف المنصة[/h1][p style="color:#64748b;font-size:18px;"]عذراً، تطبيق fasli2 متوقف حالياً من قبل الإدارة.[/p][/div][/body][/html]'
         );
         return new Response(offPage, {
           status: 503,
@@ -274,12 +274,12 @@ const worker = {
     } catch (e) {}
 
     if (!isAuthorized) {
-      const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل تطبيق فصلي 2");
+      const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل تطبيق fasli2");
       const waUrl = "https://wa.me" + waMsg;
       const lockPage = h(
-        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]فصلي 2 - تفعيل الدخول[/title]' +
+        '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]fasli2 - تفعيل الدخول[/title]' +
         '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#1e293b;padding:20px;}.box{background:white;padding:32px 22px;border-radius:24px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;border:1px solid #e2e8f0;text-align:center;}h1{margin:8px 0;font-size:24px;}p{margin:0 0 18px;color:#64748b;font-size:16px;line-height:1.5;}input{width:100%;padding:15px;border:2px solid #cbd5e1;border-radius:14px;font-size:18px;text-align:center;margin-bottom:12px;outline:none;}.code-input{text-transform:uppercase;letter-spacing:2px;font-weight:bold;}button{width:100%;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:bold;color:white;background:#2563eb;cursor:pointer;margin-bottom:16px;}.contact-box{background:#f1f5f9;padding:16px;border-radius:16px;border:1px solid #e2e8f0;}.wa-btn{display:block;width:100%;padding:14px;background:#16a34a;color:white;text-decoration:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;}.phone-num{display:inline-block;margin-top:8px;font-size:18px;font-weight:bold;color:#0f172a;text-decoration:none;direction:ltr;}[/style][/head]' +
-        '[body][div class="box"][div style="font-size:52px;"]🔐[/div][h1]الدخول بإذن الإدارة[/h1][p]يرجى كتابة اسمك الثلاثي وإدخال كود التفعيل لفتح تطبيق فصلي 2:[/p]' +
+        '[body][div class="box"][div style="font-size:52px;"]🔐[/div][h1]الدخول بإذن الإدارة (fasli2)[/h1][p]يرجى كتابة اسمك الثلاثي وإدخال كود التفعيل لفتح تطبيق fasli2:[/p]' +
         loginError +
         '[form method="POST" action="/activate-device"][input type="text" name="teacher_name" placeholder="اسم الأستاذ الثلاثي" required][input type="text" name="access_code" class="code-input" placeholder="كود التفعيل (مثال: F2-123456)" required][button type="submit"]تفعيل والدخول[/button][/form]' +
         '[div class="contact-box"][div style="font-size:14px;color:#475569;font-weight:bold;"]ليس لديك كود؟ تواصل مع الإدارة لطلب التفعيل:[/div]' +
