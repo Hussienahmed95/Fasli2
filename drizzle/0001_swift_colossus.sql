@@ -1,16 +1,16 @@
-CREATE TABLE `auth_attempts` (
+CREATE TABLE IF NOT EXISTS `auth_attempts` (
 	`bucket` text PRIMARY KEY NOT NULL,
 	`count` integer NOT NULL,
 	`expires` integer NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE `teacher_sessions` (
+CREATE TABLE IF NOT EXISTS `teacher_sessions` (
 	`digest` text PRIMARY KEY NOT NULL,
 	`teacher` text NOT NULL,
 	`expires` integer NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE `teachers` (
+CREATE TABLE IF NOT EXISTS `teachers` (
 	`id` text PRIMARY KEY NOT NULL,
 	`email` text NOT NULL,
 	`salt` text NOT NULL,
@@ -19,4 +19,4 @@ CREATE TABLE `teachers` (
 	`revision` integer DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `teachers_email_unique` ON `teachers` (`email`);
+CREATE UNIQUE INDEX IF NOT EXISTS `teachers_email_unique` ON `teachers` (`email`);

@@ -63,6 +63,23 @@ test("production Worker protects management pages and preserves teacher activati
   const teacher = activated.headers.get("Set-Cookie").split(";")[0];
   assert.equal((await request("/admin", { cookie: teacher })).status, 401);
   assert.equal((await request("/", { cookie: teacher })).status, 200);
+  const activationRequired = await request("/api/school");
+  assert.equal(activationRequired.status, 401);
+  assert.match((await activationRequired.json()).error, /تفعيل/);
+  const account = { email: "teacher@example.invalid", password: randomUUID() };
+  for (const action of ["register", "login"]) {
+    const result = await mf.dispatchFetch(origin + "/api/school", {
+      method: "POST",
+      headers: { Cookie: teacher, Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ ...account, action, name: "مدرس اختبار" }),
+    });
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).success, true);
+    const session = result.headers.get("Set-Cookie").split(";")[0];
+    const school = await request("/api/school", { cookie: teacher + "; " + session });
+    assert.equal(school.status, 200);
+    assert.equal((await school.json()).data.teacher, "مدرس اختبار");
+  }
   const view = await request("/admin", { cookie: admin });
   assert.match(await view.text(), /مدرّس &#91;اختبار&#93;/);
   const logout = await request("/admin?session=logout", { cookie: admin, form: {} });

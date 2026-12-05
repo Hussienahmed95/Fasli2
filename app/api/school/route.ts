@@ -1,3 +1,4 @@
+import teacherSchema from "../../../drizzle/0001_swift_colossus.sql?raw";
 import {syncSchool} from "../../../lib/supabase-school";
 import {backupFile,backupData} from "../../../lib/backup";
 import {env} from "cloudflare:workers";
@@ -23,7 +24,28 @@ async function ledger(r:Request){
  }
  throw Error("Concurrent teacher updates");
 }
-export async function GET(r:Request){
+let teacherSchemaReady = false;
+
+async function serveSchool(request: Request, handle: (request: Request) => Promise<Response>) {
+ try {
+  if (!teacherSchemaReady) {
+   const db = env.DB;
+   if (!db) throw new Error("Missing D1 binding");
+   const statements = teacherSchema.split("--> statement-breakpoint").map(sql => db.prepare(sql.trim()));
+   await db.batch(statements);
+   teacherSchemaReady = true;
+  }
+  return await handle(request);
+ } catch {
+  console.error("Teacher API failed while accessing school data", request.method);
+  return reply({error:"تعذّر الوصول إلى سجلات المدرّسين. حاول مجددًا بعد قليل."},503);
+ }
+}
+
+export function GET(r: Request) { return serveSchool(r, readSchool); }
+export function POST(r: Request) { return serveSchool(r, updateSchool); }
+
+async function readSchool(r:Request){
  const t=await ledger(r);if(!t)return reply({authenticated:false},401);
  const pending=()=>reply({owner:t.id,data:t.data,revision:t.revision,cloudPending:true});
  try{
@@ -40,7 +62,7 @@ export async function GET(r:Request){
   return reply({owner:t.id,data:t.data,revision:t.revision});
  }catch{return pending()}
 }
-export async function POST(r:Request){
+async function updateSchool(r:Request){
  const db=env.DB!,origin=r.headers.get("origin");if(origin&&origin!==new URL(r.url).origin)return reply({},403);
  if(!r.headers.get("content-type")?.includes("application/json"))return reply({},415);
  const raw=await r.text();if(raw.length>900000)return reply({error:"امتلأت مساحة السجل. قلّل حجم الصور."},413);

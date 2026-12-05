@@ -224,6 +224,11 @@ const worker = {
     try {
       const row = await env.DB.prepare("SELECT value FROM site_settings WHERE key = 'status'").first<{ value: string }>();
       if (row?.value === "off") {
+        if (path === "/api/school") {
+          return Response.json({ error: "المنصة متوقفة مؤقتًا من الإدارة." }, {
+            status: 503, headers: { "Cache-Control": "private, no-store" }
+          });
+        }
         const offPage = h(
           '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]تم الإيقاف - fasli2[/title]' +
           '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f8fafc;text-align:center;padding:20px;}.box{background:white;padding:40px 24px;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;}[/style][/head]' +
@@ -288,6 +293,11 @@ const worker = {
     } catch (e) {}
 
     if (!isAuthorized) {
+      if (path === "/api/school") {
+        return Response.json({ error: "يحتاج هذا المتصفح إلى تفعيل الجهاز. افتح فصلي وأدخل كود التفعيل." }, {
+          status: 401, headers: { "Cache-Control": "private, no-store" }
+        });
+      }
       const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل تطبيق fasli2");
       const waUrl = "https://whatsapp.com" + waMsg;
       const lockPage = h(
