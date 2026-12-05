@@ -2,8 +2,13 @@ import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
-const ADMIN_SECRET = "112233";
-const OWNER_SECRET = "998877";
+import { guardPanel, matchesSecret, panelHeaders } from "./panel-auth";
+
+// Panel templates translate square brackets into tags, so encode them as well.
+function panelText(text: string) {
+  const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "[": "&#91;", "]": "&#93;" };
+  return text.replace(/[&<>"'\[\]]/g, character => entities[character]);
+}
 
 function h(str: string) {
   return str.replace(/\[/g, "\x3c").replace(/\]/g, "\x3e");
@@ -12,6 +17,13 @@ function h(str: string) {
 const worker = {
   async fetch(request: Request, env: Cloudflare.Env & { DB: D1Database }, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "");
+    if (path === "/admin" || path === "/owner") {
+      const panel = path === "/admin" ? "admin" : "owner";
+      const secret = panel === "admin" ? env.ADMIN_SECRET : env.OWNER_SECRET;
+      const denied = await guardPanel(request, env.DB, panel, secret);
+      if (denied) return denied;
+    }
 
     try {
       await env.DB.batch([
@@ -22,7 +34,7 @@ const worker = {
       try { await env.DB.prepare("ALTER TABLE access_codes ADD COLUMN expires_at TEXT").run(); } catch (e) {}
     } catch (e) {}
 
-    if (url.pathname === "/owner") {
+    if (path === "/owner") {
       let alertMsg = "";
 
       if (request.method === "POST") {
@@ -30,7 +42,7 @@ const worker = {
         const password = formData.get("password");
         const action = formData.get("action");
 
-        if (password !== OWNER_SECRET) {
+        if (!matchesSecret(password, env.OWNER_SECRET)) {
           alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:14px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]❌ الرمز السري للمالك غير صحيح[/div]');
         } else {
           if (action === "admin_on" || action === "admin_off") {
@@ -69,28 +81,30 @@ const worker = {
         '[div class="btns"][button type="submit" name="action" value="admin_on" class="btn-on"]⚡ تشغيل واجهة الإدارة[/button][button type="submit" name="action" value="admin_off" class="btn-off"]🔒 إطفاء واجهة الإدارة[/button][/div]' +
         '[div class="section-title"]التحكم السريع بالتطبيق بالكامل:[/div]' +
         '[div class="btns"][button type="submit" name="action" value="site_on" class="btn-on"]✅ تشغيل التطبيق[/button][button type="submit" name="action" value="site_off" class="btn-off"]⛔ إيقاف التطبيق[/button][/div]' +
-        '[/form][a href="/admin" class="btn-link"]الانتقال إلى واجهة الإدارة العادية ←[/a][/div][/body][/html]'
+        '[/form][a href="/admin" class="btn-link"]الانتقال إلى واجهة الإدارة العادية ←[/a][form method="post" action="/owner?session=logout"][button type="submit"]تسجيل الخروج[/button][/form][/div][/body][/html]'
       );
 
       return new Response(ownerPage, {
-        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+        headers: panelHeaders
       });
     }
-    if (url.pathname === "/admin") {
+    if (path === "/admin") {
       try {
         const adminLockRow = await env.DB.prepare("SELECT value FROM site_settings WHERE key = 'admin_panel_status'").first<{ value: string }>();
         if (adminLockRow?.value === "off") {
           const lockedAdminPage = h(
             '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]اللوحة مقفلة - fasli2[/title]' +
             '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#0f172a;color:white;text-align:center;padding:20px;}.box{background:#1e293b;padding:40px 24px;border-radius:24px;border:1px solid #334155;max-width:400px;width:100%;}[/style][/head]' +
-            '[body][div class="box"][div style="font-size:60px;margin-bottom:12px;"]🔒[/div][h2 style="color:#f87171;margin:0 0 10px;"]تم إطفاء لوحة الإدارة[/h2][p style="color:#94a3b8;font-size:16px;margin:0;"]هذه الواجهة متوقفة ومقفلة حالياً من قبل المالك الأعلى.[/p][/div][/body][/html]'
+            '[body][div class="box"][div style="font-size:60px;margin-bottom:12px;"]🔒[/div][h2 style="color:#f87171;margin:0 0 10px;"]تم إطفاء لوحة الإدارة[/h2][p style="color:#94a3b8;font-size:16px;margin:0;"]هذه الواجهة متوقفة ومقفلة حالياً من قبل المالك الأعلى.[/p][form method="post" action="/admin?session=logout"][button type="submit"]تسجيل الخروج[/button][/form][/div][/body][/html]'
           );
           return new Response(lockedAdminPage, {
             status: 403,
-            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+            headers: panelHeaders
           });
         }
-      } catch (e) {}
+      } catch {
+        return new Response("تعذّر التحقق من حالة لوحة الإدارة.", { status: 503, headers: panelHeaders });
+      }
 
       let alertMsg = "";
 
@@ -100,7 +114,7 @@ const worker = {
         const action = formData.get("action");
         const targetCode = formData.get("target_code")?.toString();
 
-        if (password !== ADMIN_SECRET) {
+        if (!matchesSecret(password, env.ADMIN_SECRET)) {
           alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:14px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]❌ كلمة سر الإدارة غير صحيحة[/div]');
         } else {
           if (action === "on" || action === "off") {
@@ -133,15 +147,15 @@ const worker = {
             alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:14px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]🗑️ تم إلغاء جميع الأكواد وطرد كل المستخدمين[/div]');
           } else if (action === "pause_single" && targetCode) {
             await env.DB.prepare("UPDATE access_codes SET status = 'paused' WHERE code = ?").bind(targetCode).run();
-            alertMsg = h('[div style="background:#fef3c7;color:#d97706;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]⏸️ تم إيقاف الكود (' + targetCode + ') وطرد جهازه مؤقتاً[/div]');
+            alertMsg = h('[div style="background:#fef3c7;color:#d97706;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]⏸️ تم إيقاف الكود (' + panelText(targetCode) + ') وطرد جهازه مؤقتاً[/div]');
           } else if (action === "resume_single" && targetCode) {
             const row = await env.DB.prepare("SELECT device_token FROM access_codes WHERE code = ?").bind(targetCode).first<{ device_token: string }>();
             const restoredStatus = row?.device_token ? "used" : "unused";
             await env.DB.prepare("UPDATE access_codes SET status = ? WHERE code = ?").bind(restoredStatus, targetCode).run();
-            alertMsg = h('[div style="background:#dcfce7;color:#16a34a;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]▶️ تم إعادة تشغيل الكود (' + targetCode + ')[/div]');
+            alertMsg = h('[div style="background:#dcfce7;color:#16a34a;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]▶️ تم إعادة تشغيل الكود (' + panelText(targetCode) + ')[/div]');
           } else if (action === "delete_single" && targetCode) {
             await env.DB.prepare("DELETE FROM access_codes WHERE code = ?").bind(targetCode).run();
-            alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]🗑️ تم حذف الكود (' + targetCode + ') نهائياً[/div]');
+            alertMsg = h('[div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:bold;"]🗑️ تم حذف الكود (' + panelText(targetCode) + ') نهائياً[/div]');
           }
         }
       }
@@ -165,8 +179,8 @@ const worker = {
           codesListHtml = allCodes.results.map(item => {
             const isExpired = item.expires_at && item.expires_at < todayStr;
             const isPaused = item.status === "paused";
-            const tName = item.teacher_name ? ("👤 " + item.teacher_name) : "⏳ بانتظار دخول الأستاذ...";
-            const expText = item.expires_at ? ("📅 ينتهي: " + item.expires_at) : "♾️ مفتوح";
+            const tName = item.teacher_name ? ("👤 " + panelText(item.teacher_name)) : "⏳ بانتظار دخول الأستاذ...";
+            const expText = item.expires_at ? ("📅 ينتهي: " + panelText(item.expires_at)) : "♾️ مفتوح";
             
             let stateLabel = item.status === "used" ? "🟢 مفعل" : (isPaused ? "🔴 متوقف" : "🔵 جاهز");
             if (isExpired) stateLabel = "⚠️ منتهي الصلاحية";
@@ -178,12 +192,12 @@ const worker = {
             return '[div class="code-row"]' +
               '[div style="text-align:right;"]' +
               '[div style="font-weight:bold;color:#1e293b;font-size:15px;"]' + tName + '[/div]' +
-              '[strong style="font-size:15px;letter-spacing:1px;color:#2563eb;display:block;"]' + item.code + '[/strong]' +
+              '[strong style="font-size:15px;letter-spacing:1px;color:#2563eb;display:block;"]' + panelText(item.code) + '[/strong]' +
               '[small style="font-size:12px;color:#64748b;display:block;"]' + stateLabel + ' | ' + expText + '[/small]' +
               '[/div]' +
               '[div style="display:flex;gap:6px;"]' +
-              '[button type="submit" name="action" value="' + toggleAction + '" data-code="' + item.code + '" onclick="document.getElementById(\'targetCodeInput\').value=this.dataset.code" style="background:' + toggleBg + ';padding:8px 12px;font-size:13px;border-radius:8px;"]' + toggleText + '[/button]' +
-              '[button type="submit" name="action" value="delete_single" data-code="' + item.code + '" onclick="document.getElementById(\'targetCodeInput\').value=this.dataset.code;return confirm(\'حذف الكود نهائياً؟\')" style="background:#ef4444;padding:8px 10px;font-size:13px;border-radius:8px;"]🗑️[/button]' +
+              '[button type="submit" name="action" value="' + toggleAction + '" data-code="' + panelText(item.code) + '" onclick="document.getElementById(\'targetCodeInput\').value=this.dataset.code" style="background:' + toggleBg + ';padding:8px 12px;font-size:13px;border-radius:8px;"]' + toggleText + '[/button]' +
+              '[button type="submit" name="action" value="delete_single" data-code="' + panelText(item.code) + '" onclick="document.getElementById(\'targetCodeInput\').value=this.dataset.code;return confirm(\'حذف الكود نهائياً؟\')" style="background:#ef4444;padding:8px 10px;font-size:13px;border-radius:8px;"]🗑️[/button]' +
               '[/div][/div]';
           }).join("");
         } else {
@@ -200,11 +214,11 @@ const worker = {
         '[select name="plan_type"][option value="monthly"]📅 اشتراك شهري (30 يوم)[/option][option value="yearly"]📆 اشتراك سنوي (365 يوم)[/option][option value="unlimited"]♾️ مفتوح (بدون تاريخ انتهاء)[/option][/select]' +
         '[button type="submit" name="action" value="generate_code" class="btn-gen"]🎟️ توليد كود لشخص جديد[/button][div class="btns"][button type="submit" name="action" value="on" class="btn-on"]✅ تشغيل[/button][button type="submit" name="action" value="off" class="btn-off"]⛔ إيقاف[/button][/div][button type="submit" name="action" value="revoke_all" class="btn-del" onclick="return confirm(\'تأكيد إلغاء جميع الأكواد؟\')"]🗑️ إلغاء جميع الأكواد وطرد الكل[/button]' +
         '[div class="codes-box"][h3 style="font-size:16px;margin:0 0 12px;text-align:right;color:#475569;"]قائمة الأساتذة والأكواد:[/h3]' + codesListHtml + '[/div]' +
-        '[/form][/div][/body][/html]'
+        '[/form][form method="post" action="/admin?session=logout"][button type="submit"]تسجيل الخروج[/button][/form][/div][/body][/html]'
       );
 
       return new Response(adminPage, {
-        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+        headers: panelHeaders
       });
     }
     try {
