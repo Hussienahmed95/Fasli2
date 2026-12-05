@@ -40,6 +40,7 @@ test("production Worker protects management pages and preserves teacher activati
     const response = await request("/" + panel);
     assert.equal(response.status, 401);
     assert.match(response.headers.get("Cache-Control"), /no-store/);
+    assert.equal(response.headers.get("Referrer-Policy"), "same-origin");
     assert.doesNotMatch(await response.text(), /قائمة الأساتذة|أكواد جاهزة|واجهة الإدارة:/);
     assert.equal((await request("/" + panel, { form: { password: credentials.ADMIN_SECRET } })).status, 401);
   }

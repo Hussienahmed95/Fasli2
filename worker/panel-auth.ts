@@ -9,7 +9,8 @@ export const panelHeaders = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "private, no-store",
   "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-  "Referrer-Policy": "no-referrer",
+  // Native form submissions need their origin for the same-origin panel checks below.
+  "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
 };
 
@@ -60,7 +61,7 @@ export async function guardPanel(request: Request, db: D1Database, panel: Panel,
   }
   const post = request.method === "POST";
   if (post && request.headers.get("Origin") !== url.origin) {
-    return new Response(null, { status: 403, headers: panelHeaders });
+    return signInPage(panel, 403, "تعذّر التحقق من مصدر الطلب. افتح صفحة الدخول مجددًا ثم أعد المحاولة.");
   }
   const name = "__Host-fasli-" + panel;
   const flags = "; Path=/; HttpOnly; Secure; SameSite=Strict";
