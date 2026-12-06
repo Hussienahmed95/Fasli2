@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 type Prompt=Event&{prompt:()=>Promise<void>,userChoice:Promise<{outcome:string}>};
 export function canInstall(){
- try{return window.isSecureContext && window.top===window.self && location.hostname==="fosooli-classroom-hub.sapphiregrant8.chatgpt.site" && !!navigator.serviceWorker}catch{return false}
+ try{return window.isSecureContext && window.top===window.self && ["fasli2.hussienahmedhh95.workers.dev", "fosooli-classroom-hub.sapphiregrant8.chatgpt.site"].includes(location.hostname) && !!navigator.serviceWorker}catch{return false}
 }
 export default function InstallApp(){const [prompt,P]=useState<Prompt|null>(null),[done,D]=useState(false),[hint,H]=useState(false);
  useEffect(()=>{if(canInstall())void navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});D(matchMedia("(display-mode: standalone)").matches);
