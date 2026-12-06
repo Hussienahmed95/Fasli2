@@ -5,7 +5,7 @@ const room={id,c:id},named={...room,name:s},dated={...named,date};
 export const backupData=z.object({
  teacher:s,school:s,lastBackupAt:s.datetime().optional(),
  limits:z.array(num.min(0).max(100)).length(4).refine(v=>v.every((x,i)=>i===0||x<v[i-1])),
- classes:z.array(z.object({id,name:s,subject:s,stage:s})).min(1),
+ classes:z.array(z.object({id,name:s,subject:s,stage:s})),
  students:z.array(z.object({...named,qr:s.uuid().optional(),phone:s,photo:s,note:s})),
  attendance:map(mark),qrScans:map(z.boolean()).optional(),
  exams:z.array(z.object({...dated,max:num.positive(),grades:map(num)})),
