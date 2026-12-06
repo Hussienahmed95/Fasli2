@@ -10,12 +10,16 @@ export const weekdays=["الأحد","الاثنين","الثلاثاء","الأ�
 export function dateKey(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 export function day(n=0){const s=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Baghdad"});const t=new Date(s+"T12:00:00");t.setDate(t.getDate()+n);return dateKey(t)}
 export function fmt(s:string,full=false){return new Date(s+"T12:00:00").toLocaleDateString("ar-IQ",full?{weekday:"long",day:"numeric",month:"long",year:"numeric"}:{day:"numeric",month:"short"})}
+export function emptySchool(teacher:string):Data{
+ return {teacher, school:"", limits:[90,80,70,60], classes:[], students:[], attendance:{},
+  exams:[], work:[], behavior:[], schedule:[], lessons:[], questions:[], news:[]};
+}
 export function seed(teacher="أستاذ أحمد"):Data{
  const subjects=["الرياضيات","الفيزياء","علوم الحاسوب"],stages=["الثالث المتوسط","الرابع العلمي","الخامس العلمي"];
  const classes=subjects.map((subject,i)=>({id:"c"+i,name:stages[i]+" · أ",stage:stages[i],subject}));
  const first="علي زينب حسن مريم يوسف سارة كرار نور عمر فاطمة ياسر هبة حيدر آية عباس رقية أحمد بتول مصطفى رؤى محمد سلمى مهدي زهراء ريان شهد حسين لمى آدم يارا".split(" "),last="جاسم كريم عباس خالد حسن قاسم هاشم ناصر حميد صادق".split(" ");
  const students=first.map((name,i)=>({id:"s"+i,c:"c"+Math.floor(i/10),name:name+" "+last[i%10],phone:"",note:"",photo:""}));
- const d:Data={teacher,school:"",limits:[90,80,70,60],classes,students,attendance:{},exams:[],work:[],behavior:[],schedule:[],lessons:[],questions:[],news:[]};
+ const d:Data={...emptySchool(teacher),classes,students};
  for(let k=0;k<30;k++){const date=day(-k);if(new Date(date+"T12:00:00").getDay()>=5)continue;students.forEach((s,i)=>{const v=(i*7+k*11)%31;d.attendance[date+"|"+s.id]=v<3||(i===3&&k%3===0)?"غائب":v===4?"متأخر":"حاضر"})}
  classes.forEach((c,j)=>{const ss=students.filter(s=>s.c===c.id);
  [-25,-16,-5,-2,5+j].forEach((n,i)=>{const max=i%2?50:100;d.exams.push({id:c.id+"e"+i,c:c.id,name:["اختبار الوحدة الأولى","اختبار قصير","اختبار الوحدة الثانية","اختبار تطبيقي","اختبار نهاية الوحدة"][i],date:day(n),max,grades:n>0?{}:Object.fromEntries(ss.map((s,k)=>[s.id,Math.round(max*(.49+((i*7+k*11+j*3)%50)/100))]))})});

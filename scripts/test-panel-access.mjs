@@ -78,7 +78,22 @@ test("production Worker protects management pages and preserves teacher activati
     const session = result.headers.get("Set-Cookie").split(";")[0];
     const school = await request("/api/school", { cookie: teacher + "; " + session });
     assert.equal(school.status, 200);
-    assert.equal((await school.json()).data.teacher, "مدرس اختبار");
+    const snapshot = await school.json();
+    assert.equal(snapshot.data.teacher, "مدرس اختبار");
+    if (action === "register") {
+      assert.equal(snapshot.data.classes.length, 0);
+      assert.equal(snapshot.data.students.length, 0);
+      assert.equal(snapshot.data.questions.length, 0);
+      snapshot.data.classes.push({ id: "room1", name: "فصلي الأول", stage: "متوسط", subject: "علوم" });
+      const saved = await mf.dispatchFetch(origin + "/api/school", {
+        method: "POST",
+        headers: { Cookie: teacher + "; " + session, Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...snapshot, action: "save" }),
+      });
+      assert.equal(saved.status, 200);
+    } else {
+      assert.deepEqual(snapshot.data.classes.map(room => room.name), ["فصلي الأول"]);
+    }
   }
   const view = await request("/admin", { cookie: admin });
   assert.match(await view.text(), /مدرّس &#91;اختبار&#93;/);

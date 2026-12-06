@@ -1,4 +1,4 @@
-const cacheName="fasli-shell-045dcc390b6fb2",assets=["/offline.html","/fasli-shell.js","/fasli-shell.css","/manifest.webmanifest","/desk.svg","/favicon.svg","/fasli-192.png","/fasli-512.png","/NotoSansArabic-Regular.ttf","/NotoSansArabic-Bold.ttf"];
+const cacheName="fasli-shell-8b48509886664f",assets=["/offline.html","/fasli-shell.js","/fasli-shell.css","/manifest.webmanifest","/desk.svg","/favicon.svg","/fasli-192.png","/fasli-512.png","/NotoSansArabic-Regular.ttf","/NotoSansArabic-Bold.ttf"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const cache=await caches.open(cacheName);await cache.addAll(assets.map(url=>new Request(url,{cache:"reload"})));await self.skipWaiting()})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith("fasli-shell-")&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()));
 async function serveCached(request, path) {

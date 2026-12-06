@@ -4,7 +4,7 @@ import {backupFile,backupData} from "../../../lib/backup";
 import {env} from "cloudflare:workers";
 import {scanPeriod} from "../../../lib/periods";
 import {provisionQr,scanAttendance,prefix} from "../../../lib/student-qr";
-import {seed,type Data} from "../../../lib/school";
+import {emptySchool,type Data} from "../../../lib/school";
 const cookie="__Host-fasli",age=60*60*24*14,enc=new TextEncoder();
 const hex=(a:ArrayBuffer)=>Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,"0")).join("");
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
@@ -97,7 +97,7 @@ async function updateSchool(r:Request){
  const now=Date.now(),bucket=await hash((r.headers.get("cf-connecting-ip")||"local")+":"+Math.floor(now/600000));
  const quota=await db.prepare("INSERT INTO auth_attempts(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count").bind(bucket,now+600000).first<{count:number}>();if(quota&&quota.count>45)return reply({error:"محاولات كثيرة. حاول بعد عشر دقائق."},429);
  let id:string;
- if(b.action==="register"){id=crypto.randomUUID();const salt=random(),v=await verify(pass,salt);const seeded=seed(String(b.name||"المدرس").trim().slice(0,90)||"المدرس");provisionQr(seeded);const a=await db.prepare("INSERT OR IGNORE INTO teachers(id,email,salt,verifier,records) VALUES(?,?,?,?,?)").bind(id,email,salt,v,JSON.stringify(seeded)).run();if(!a.meta.changes)return reply({error:"تعذّر إنشاء الحساب بهذا البريد."},409)}
+ if(b.action==="register"){id=crypto.randomUUID();const salt=random(),v=await verify(pass,salt);const records=emptySchool(String(b.name||"المدرس").trim().slice(0,90)||"المدرس");const a=await db.prepare("INSERT OR IGNORE INTO teachers(id,email,salt,verifier,records) VALUES(?,?,?,?,?)").bind(id,email,salt,v,JSON.stringify(records)).run();if(!a.meta.changes)return reply({error:"تعذّر إنشاء الحساب بهذا البريد."},409)}
  else{const t=await db.prepare("SELECT id,salt,verifier FROM teachers WHERE email=?").bind(email).first<{id:string,salt:string,verifier:string}>();const v=await verify(pass,t?.salt||"fasli-auth-dummy");if(!t||v!==t.verifier)return reply({error:"البريد أو كلمة السر غير صحيحة."},401);id=t.id}
  const session=random();await db.batch([db.prepare("DELETE FROM teacher_sessions WHERE expires<=?").bind(now),db.prepare("DELETE FROM auth_attempts WHERE expires<=?").bind(now),db.prepare("INSERT INTO teacher_sessions(digest,teacher,expires) VALUES(?,?,?)").bind(await hash(session),id,now+age*1000)]);return reply({success:true},200,session)
 }
