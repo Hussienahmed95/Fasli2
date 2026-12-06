@@ -1,5 +1,8 @@
 name: Extract Zip
-on: [push]
+on:
+  push:
+    paths:
+      - Fasli.zip
 permissions:
   contents: write
 jobs:
@@ -7,7 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - if: ${{ hashFiles('Fasli.zip') != '' }}
+        run: |
           unzip -o Fasli.zip
           rm Fasli.zip
           if [ -d "Fasli" ]; then mv Fasli/* Fasli/.* . 2>/dev/null || true; rmdir Fasli; fi
