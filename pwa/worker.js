@@ -17,6 +17,6 @@ self.addEventListener("fetch",e=>{
  const request=e.request,url=new URL(request.url);
  if(request.method!=="GET"||url.origin!==self.location.origin)return;
  if(request.mode==="navigate"&&["/", "/demo", "/demo/"].includes(url.pathname)){
-  e.respondWith(serveCached(request,"/offline.html"));
+  e.respondWith(fetch(request).catch(() => serveCached(request, "/offline.html")));
  }else if(assets.includes(url.pathname))e.respondWith(serveCached(request,url.pathname));
 });
