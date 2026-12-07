@@ -94,8 +94,8 @@ const worker = {
         if (adminLockRow?.value === "off") {
           const lockedAdminPage = h(
             '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0"][title]اللوحة مقفلة - fasli2[/title]' +
-            '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#0f172a;color:white;text-align:center;padding:20px;}.box{background:#1e293b;padding:40px 24px;border-radius:24px;border:1px solid #334155;max-width:400px;width:100%;}[/style][/head]' +
-            '[body][div class="box"][div style="font-size:60px;margin-bottom:12px;"]🔒[/div][h2 style="color:#f87171;margin:0 0 10px;"]تم إطفاء لوحة الإدارة[/h2][p style="color:#94a3b8;font-size:16px;margin:0;"]هذه الواجهة متوقفة ومقفلة حالياً من قبل المالك الأعلى.[/p][form method="post" action="/admin?session=logout"][button type="submit"]تسجيل الخروج[/button][/form][/div][/body][/html]'
+            '[style]body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#0f172a;color:white;text-align:center;padding:76px 20px 24px;}.box{background:#1e293b;padding:40px 24px;border-radius:24px;border:1px solid #334155;max-width:400px;width:100%;}[/style][/head]' +
+            '[body][header class="contact-bar"][strong]فصلي[/strong][a href="' + waUrl + '"][span aria-hidden="true"]💬[/span]واتساب[/a][/header][div class="box"][div style="font-size:60px;margin-bottom:12px;"]🔒[/div][h2 style="color:#f87171;margin:0 0 10px;"]تم إطفاء لوحة الإدارة[/h2][p style="color:#94a3b8;font-size:16px;margin:0;"]هذه الواجهة متوقفة ومقفلة حالياً من قبل المالك الأعلى.[/p][form method="post" action="/admin?session=logout"][button type="submit"]تسجيل الخروج[/button][/form][/div][/body][/html]'
           );
           return new Response(lockedAdminPage, {
             status: 403,
@@ -299,16 +299,16 @@ const worker = {
         });
       }
       const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل من الإدارة لغرض الدخول لمنصة فصلي");
-      const waUrl = "https://wa.me/9647741240321?text=" + waMsg;
+      const waUrl = "https://wa.me/9647741340321?text=" + waMsg;
       const lockPage = h(
         '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]fasli2 - تفعيل الدخول[/title]' +
-        '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#1e293b;padding:20px;}.box{background:white;padding:32px 22px;border-radius:24px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;border:1px solid #e2e8f0;text-align:center;}h1{margin:8px 0;font-size:24px;}p{margin:0 0 18px;color:#64748b;font-size:16px;line-height:1.5;}input{width:100%;padding:15px;border:2px solid #cbd5e1;border-radius:14px;font-size:18px;text-align:center;margin-bottom:12px;outline:none;}.code-input{text-transform:uppercase;letter-spacing:2px;font-weight:bold;}button{width:100%;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:bold;color:white;background:#2563eb;cursor:pointer;margin-bottom:16px;}.contact-box{background:#f1f5f9;padding:16px;border-radius:16px;border:1px solid #e2e8f0;}.wa-btn{display:block;width:100%;padding:14px;background:#16a34a;color:white;text-decoration:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;}.phone-num{display:inline-block;margin-top:8px;font-size:18px;font-weight:bold;color:#0f172a;text-decoration:none;direction:ltr;}[/style][/head]' +
+        '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#1e293b;padding:20px;}.box{background:white;padding:32px 22px;border-radius:24px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;border:1px solid #e2e8f0;text-align:center;}h1{margin:8px 0;font-size:24px;}p{margin:0 0 18px;color:#64748b;font-size:16px;line-height:1.5;}input{width:100%;padding:15px;border:2px solid #cbd5e1;border-radius:14px;font-size:18px;text-align:center;margin-bottom:12px;outline:none;}.code-input{text-transform:uppercase;letter-spacing:2px;font-weight:bold;}button{width:100%;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:bold;color:white;background:#2563eb;cursor:pointer;margin-bottom:16px;}.contact-box{background:#f1f5f9;padding:16px;border-radius:16px;border:1px solid #e2e8f0;}.wa-btn{display:block;width:100%;padding:14px;background:#16a34a;color:white;text-decoration:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;}.contact-bar{position:absolute;inset:0 0 auto;min-height:52px;background:#403274;color:white;display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 16px;}.contact-bar a{display:inline-flex;align-items:center;gap:6px;color:white;background:#14753d;border-radius:20px;padding:6px 14px;text-decoration:none;font-weight:bold;}[/style][/head]' +
         '[body][div class="box"][div style="font-size:52px;"]🔐[/div][h1]الدخول بإذن الإدارة (fasli2)[/h1][p]يرجى كتابة اسمك الثلاثي وإدخال كود التفعيل لفتح تطبيق fasli2:[/p]' +
         loginError +
         '[form method="POST" action="/activate-device"][input type="text" name="teacher_name" placeholder="اسم الأستاذ الثلاثي" required][input type="text" name="access_code" class="code-input" placeholder="كود التفعيل (مثال: F2-123456)" required][button type="submit"]تفعيل والدخول[/button][/form]' +
         '[div class="contact-box"][div style="font-size:14px;color:#475569;font-weight:bold;"]ليس لديك كود؟ تواصل مع الإدارة لطلب التفعيل:[/div]' +
-        '[a href="' + waUrl + '" target="_blank" class="wa-btn"]💬 طلب الكود عبر واتساب[/a]' +
-        '[a href="tel:07741240321" class="phone-num"]📞 07741240321[/a][/div][/div][/body][/html]'
+        '[a href="' + waUrl + '" class="wa-btn"][span aria-hidden="true"]💬[/span] تواصل عبر واتساب[/a]' +
+        '[/div][/div][/body][/html]'
       );
 
       return new Response(lockPage, {
