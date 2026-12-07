@@ -298,8 +298,8 @@ const worker = {
           status: 401, headers: { "Cache-Control": "private, no-store" }
         });
       }
-      const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل تطبيق fasli2");
-      const waUrl = "https://whatsapp.com" + waMsg;
+      const waMsg = encodeURIComponent("السلام عليكم، أرجو تزويدي بكود تفعيل من الإدارة لغرض الدخول لمنصة فصلي");
+      const waUrl = "https://wa.me/9647741240321?text=" + waMsg;
       const lockPage = h(
         '[!DOCTYPE html][html lang="ar" dir="rtl"][head][meta charset="UTF-8"][meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"][title]fasli2 - تفعيل الدخول[/title]' +
         '[style]*{box-sizing:border-box;}body{font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#1e293b;padding:20px;}.box{background:white;padding:32px 22px;border-radius:24px;box-shadow:0 10px 25px rgba(0,0,0,0.08);max-width:400px;width:100%;border:1px solid #e2e8f0;text-align:center;}h1{margin:8px 0;font-size:24px;}p{margin:0 0 18px;color:#64748b;font-size:16px;line-height:1.5;}input{width:100%;padding:15px;border:2px solid #cbd5e1;border-radius:14px;font-size:18px;text-align:center;margin-bottom:12px;outline:none;}.code-input{text-transform:uppercase;letter-spacing:2px;font-weight:bold;}button{width:100%;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:bold;color:white;background:#2563eb;cursor:pointer;margin-bottom:16px;}.contact-box{background:#f1f5f9;padding:16px;border-radius:16px;border:1px solid #e2e8f0;}.wa-btn{display:block;width:100%;padding:14px;background:#16a34a;color:white;text-decoration:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;}.phone-num{display:inline-block;margin-top:8px;font-size:18px;font-weight:bold;color:#0f172a;text-decoration:none;direction:ltr;}[/style][/head]' +
@@ -308,7 +308,7 @@ const worker = {
         '[form method="POST" action="/activate-device"][input type="text" name="teacher_name" placeholder="اسم الأستاذ الثلاثي" required][input type="text" name="access_code" class="code-input" placeholder="كود التفعيل (مثال: F2-123456)" required][button type="submit"]تفعيل والدخول[/button][/form]' +
         '[div class="contact-box"][div style="font-size:14px;color:#475569;font-weight:bold;"]ليس لديك كود؟ تواصل مع الإدارة لطلب التفعيل:[/div]' +
         '[a href="' + waUrl + '" target="_blank" class="wa-btn"]💬 طلب الكود عبر واتساب[/a]' +
-        '[a href="tel:07707853914" class="phone-num"]📞 07707853914[/a][/div][/div][/body][/html]'
+        '[a href="tel:07741240321" class="phone-num"]📞 07741240321[/a][/div][/div][/body][/html]'
       );
 
       return new Response(lockPage, {
